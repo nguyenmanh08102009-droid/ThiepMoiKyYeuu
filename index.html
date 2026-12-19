@@ -148,7 +148,7 @@
       background: var(--card);
       border: 2px dashed #7dd3fc;
       border-radius: 28px;
-      padding: 48px 28px 36px;
+      padding: 56px 28px 36px;
       box-shadow: var(--shadow);
       text-align: center;
     }
@@ -161,7 +161,7 @@
     /* Quả cầu nhạc nhỏ: kéo thả bằng tay, bấm để bật/tắt */
     .music-orb {
       position: absolute;
-      top: 68px;
+      top: 76px;
       left: 24px;
       z-index: 20;
       width: 52px;
@@ -203,8 +203,11 @@
       50% { box-shadow: 0 0 0 9px rgba(56, 189, 248, 0.12), 0 12px 24px rgba(29, 78, 216, 0.4); }
     }
 
+    /* Huy hiệu căn giữa tuyệt đối phía trên tên trường */
     .badge {
-      display: inline-block;
+      display: block;
+      width: fit-content;
+      margin: 0 auto 14px;
       background: var(--blue-pill);
       color: var(--blue-deep);
       font-weight: 800;
@@ -212,9 +215,9 @@
       letter-spacing: 0.12em;
       padding: 8px 18px;
       border-radius: 999px;
-      margin: 0 auto 14px;
     }
 
+    /* Nút đóng thiệp ở góc trên bên phải */
     .re-lock-btn {
       position: absolute;
       top: 18px;
@@ -392,10 +395,10 @@
     }
 
     @media (max-width: 600px) {
-      .card { padding: 54px 16px 30px; }
+      .card { padding: 62px 16px 30px; }
       .countdown-grid { gap: 8px; }
       .meta-grid, .album-grid { grid-template-columns: 1fr; }
-      .music-orb { width: 46px; height: 46px; font-size: 18px; }
+      .music-orb { width: 46px; height: 46px; font-size: 18px; top: 82px; }
     }
   </style>
 </head>
@@ -428,7 +431,7 @@
         title="Kéo để di chuyển · Bấm để bật/tắt nhạc"
         aria-label="Kéo để di chuyển hoặc bấm để bật tắt nhạc nền"
       >♪</button>
-      <audio id="bgMusic" preload="thanh-do.mp3" src="./thanh-do.mp3"></audio>
+      <audio id="bgMusic" preload="metadata" src="./nhac-ky-yeu.mp3"></audio>
 
       <div class="badge">TRÂN TRỌNG KÍNH MỜI</div>
 
@@ -437,8 +440,8 @@
       <div class="inviter">Người mời: <span>Nguyễn Đức Mạnh</span></div>
 
       <p class="message">
-        Thanh xuân rực rỡ nhất là khi có nhau. Em trân trọng kính mời các anh các chị,
-        cùng các bạn  tới chung vui, lưu giữ những bức ảnh đẹp nhất trước thềm chia tay.
+        Thanh xuân rực rỡ nhất là khi có nhau. Chúng mình trân trọng kính mời thầy cô,
+        bạn bè và người thân tới chung vui, lưu giữ những bức ảnh đẹp nhất trước thềm chia tay.
       </p>
 
       <div class="countdown-box">
@@ -555,7 +558,7 @@
     let startX = 0;
     let startY = 0;
     let orbLeft = 24;
-    let orbTop = 68;
+    let orbTop = 76;
 
     function clampOrbToCard() {
       const pad = 10;
@@ -747,3 +750,4 @@
   </script>
 </body>
 </html>
+
