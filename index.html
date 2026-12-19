@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thiệp Mời Kỷ Yếu — Lớp 12A4 | THPT Yên Lãng</title>
+  <style>
+    :root {
+      --bg-outer: #e8f3ff;
+      --bg-soft: #f3f9ff;
+      --card: #ffffff;
+      --blue-deep: #0b5ed7;
+      --blue-mid: #1d7afc;
+      --blue-bright: #38bdf8;
+      --blue-pill: #e0f2fe;
+      --border: #bae6fd;
+      --text: #0f2942;
+      --muted: #4b6b88;
+      --shadow: 0 18px 45px rgba(13, 110, 253, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, #dff0ff 0%, #f5faff 52%, #e3f2fd 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 14px 48px;
+      overflow-x: hidden;
+    }
+
+    /* Lớp hiệu ứng chuột & cảm ứng */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Màn hình bấm để mở thiệp */
+    .envelope-screen {
+      position: relative;
+      z-index: 2;
+      min-height: calc(100vh - 76px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .envelope-screen.hidden {
+      opacity: 0;
+      transform: scale(0.96);
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+    }
+
+    .envelope-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 2px dashed var(--blue-bright);
+      border-radius: 28px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .envelope-icon {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 18px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #0ea5e9, #1d4ed8);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 36px;
+      box-shadow: 0 12px 24px rgba(29, 78, 216, 0.25);
+    }
+
+    .envelope-school {
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      color: var(--blue-deep);
+      margin-bottom: 8px;
+    }
+
+    .envelope-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--blue-mid);
+      margin-bottom: 8px;
+    }
+
+    .envelope-sub {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 26px;
+    }
+
+    .open-btn {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 15px 30px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .open-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(2, 132, 199, 0.42);
+    }
+
+    /* Nội dung thiệp chính */
+    .invitation-wrap {
+      position: relative;
+      z-index: 2;
+      display: none;
+      max-width: 820px;
+      margin: 0 auto;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .invitation-wrap.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background: var(--card);
+      border: 2px dashed #7dd3fc;
+      border-radius: 28px;
+      padding: 48px 28px 36px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .card > *:not(.music-orb) {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Quả cầu nhạc nhỏ: kéo thả bằng tay, bấm để bật/tắt */
+    .music-orb {
+      position: absolute;
+      top: 68px;
+      left: 24px;
+      z-index: 20;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      cursor: grab;
+      touch-action: none;
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-size: 20px;
+      background: radial-gradient(circle at 30% 28%, #7dd3fc 0%, #0284c7 48%, #1d4ed8 100%);
+      box-shadow: 0 10px 22px rgba(2, 132, 199, 0.35), inset 0 -4px 8px rgba(15, 41, 66, 0.25);
+      transition: filter 0.2s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .music-orb.dragging {
+      cursor: grabbing;
+      transform: scale(1.06);
+    }
+
+    .music-orb:hover {
+      filter: brightness(1.06);
+    }
+
+    .music-orb.playing {
+      animation: orbPulse 3.6s ease-in-out infinite;
+    }
+
+    .music-orb.muted {
+      filter: saturate(0.45) brightness(0.95);
+    }
+
+    @keyframes orbPulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.35), 0 12px 24px rgba(29, 78, 216, 0.4); }
+      50% { box-shadow: 0 0 0 9px rgba(56, 189, 248, 0.12), 0 12px 24px rgba(29, 78, 216, 0.4); }
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--blue-pill);
+      color: var(--blue-deep);
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      padding: 8px 18px;
+      border-radius: 999px;
+      margin: 0 auto 14px;
+    }
+
+    .re-lock-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      z-index: 25;
+      background: var(--bg-soft);
+      color: var(--blue-deep);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .school {
+      font-size: 15px;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(32px, 6vw, 48px);
+      font-weight: 900;
+      color: var(--blue-mid);
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+
+    .inviter {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .inviter span {
+      color: var(--blue-deep);
+    }
+
+    .message {
+      max-width: 600px;
+      margin: 0 auto 26px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .countdown-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px 18px;
+      margin-bottom: 20px;
+    }
+
+    .countdown-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--blue-deep);
+      margin-bottom: 16px;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      max-width: 640px;
+      margin: 0 auto 14px;
+    }
+
+    .time-cell {
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 16px;
+      padding: 16px 8px;
+    }
+
+    .time-num {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 900;
+      color: var(--blue-mid);
+      line-height: 1.1;
+    }
+
+    .time-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-top: 6px;
+    }
+
+    .countdown-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      text-align: left;
+      margin-bottom: 32px;
+    }
+
+    .meta-box {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+    }
+
+    .meta-label {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--blue-deep);
+      margin-bottom: 6px;
+    }
+
+    .meta-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .album-title {
+      font-size: clamp(22px, 4vw, 28px);
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 18px;
+    }
+
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .photo-slot {
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid #bae6fd;
+      background: linear-gradient(135deg, #e0f2fe, #eff6ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .card-footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue-deep);
+      letter-spacing: 0.04em;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 18px;
+    }
+
+    @media (max-width: 600px) {
+      .card { padding: 54px 16px 30px; }
+      .countdown-grid { gap: 8px; }
+      .meta-grid, .album-grid { grid-template-columns: 1fr; }
+      .music-orb { width: 46px; height: 46px; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- MÀN HÌNH BẤM ĐỂ MỞ THIỆP -->
+  <section class="envelope-screen" id="envelopeScreen">
+    <div class="envelope-card">
+      <div class="envelope-icon">✉</div>
+      <div class="envelope-school">TRƯỜNG THPT YÊN LÃNG</div>
+      <div class="envelope-title">Thiệp Mời Kỷ Yếu 12A4</div>
+      <p class="envelope-sub">Người gửi: <strong>Nguyễn Đức Mạnh</strong></p>
+      <button class="open-btn" id="openCardBtn" type="button">
+        Bấm để mở thiệp mời kỷ yếu
+      </button>
+    </div>
+  </section>
+
+  <!-- NỘI DUNG THIỆP MỜI -->
+  <main class="invitation-wrap" id="invitationWrap" aria-hidden="true">
+    <div class="card" id="inviteCard">
+      <button class="re-lock-btn" id="closeCardBtn" type="button">Đóng thiệp</button>
+
+      <!-- QUẢ CẦU NHẠC NHỎ: KÉO THẢ BẰNG TAY, BẤM ĐỂ BẬT/TẮT -->
+      <button
+        class="music-orb muted"
+        id="musicOrb"
+        type="button"
+        title="Kéo để di chuyển · Bấm để bật/tắt nhạc"
+        aria-label="Kéo để di chuyển hoặc bấm để bật tắt nhạc nền"
+      >♪</button>
+      <audio id="bgMusic" preload="metadata" src="./nhac-ky-yeu.mp3"></audio>
+
+      <div class="badge">TRÂN TRỌNG KÍNH MỜI</div>
+
+      <div class="school">TRƯỜNG THPT YÊN LÃNG</div>
+      <h1>Lớp 12A4 — Kỷ Yếu</h1>
+      <div class="inviter">Người mời: <span>Nguyễn Đức Mạnh</span></div>
+
+      <p class="message">
+        Thanh xuân rực rỡ nhất là khi có nhau. Chúng mình trân trọng kính mời thầy cô,
+        bạn bè và người thân tới chung vui, lưu giữ những bức ảnh đẹp nhất trước thềm chia tay.
+      </p>
+
+      <div class="countdown-box">
+        <div class="countdown-title">ĐẾM NGƯỢC TỚI BUỔI CHỤP KỶ YẾU (27-12-2026 · 10:30 SÁNG)</div>
+        <div class="countdown-grid">
+          <div class="time-cell">
+            <div class="time-num" id="days">00</div>
+            <div class="time-label">NGÀY</div>
+          </div>
+          <div class="time-cell">
+            <div class="time-num" id="hours">00</div>
+            <div class="time-label">GIỜ</div>
+          </div>
+          <div class="time-cell">
+            <div class="time-num" id="minutes">00</div>
+            <div class="time-label">PHÚT</div>
+          </div>
+          <div class="time-cell">
+            <div class="time-num" id="seconds">00</div>
+            <div class="time-label">GIÂY</div>
+          </div>
+        </div>
+        <div class="countdown-note">Mốc tính: 09:00 sáng ngày 16-12-2026 → 10:30 sáng ngày 27-12-2026</div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-box">
+          <div class="meta-label">THỜI GIAN</div>
+          <div class="meta-value">10:30 sáng — Chủ Nhật, 27-12-2026</div>
+        </div>
+        <div class="meta-box">
+          <div class="meta-label">ĐỊA ĐIỂM</div>
+          <div class="meta-value">Trường THPT Yên Lãng (Bồng Mạc, Yên Lãng, Hà Nội)</div>
+        </div>
+      </div>
+
+      <h2 class="album-title">Album 2 Ảnh Của Nguyễn Đức Mạnh</h2>
+      <div class="album-grid">
+        <div class="photo-slot">
+          <img
+            src="./anh-1.jpg"
+            alt="Ảnh kỷ yếu tuổi thơ của Nguyễn Đức Mạnh"
+            loading="lazy"
+            decoding="async"
+            onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Thay ảnh 1 (anh-1.jpg)',style:'color:#0369a1;font-weight:700'}))"
+          />
+        </div>
+        <div class="photo-slot">
+          <img
+            src="./anh-2.jpg"
+            alt="Ảnh kỷ yếu vest của Nguyễn Đức Mạnh"
+            loading="lazy"
+            decoding="async"
+            onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Thay ảnh 2 (anh-2.jpg)',style:'color:#0369a1;font-weight:700'}))"
+          />
+        </div>
+      </div>
+
+      <footer class="card-footer">
+        <span>Cre:Đức Mạnh</span>
+        <span>FB: Đức Mạnh</span>
+        <span>TikTok:@ndmanh14369</span>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    const envelopeScreen = document.getElementById('envelopeScreen');
+    const invitationWrap = document.getElementById('invitationWrap');
+    const openCardBtn = document.getElementById('openCardBtn');
+    const closeCardBtn = document.getElementById('closeCardBtn');
+
+    // Nhạc đoạn ngắn 15-20s
+    const CLIP_START = 0;
+    const CLIP_DURATION = 18;
+    const bgMusic = document.getElementById('bgMusic');
+    const musicOrb = document.getElementById('musicOrb');
+    const inviteCard = document.getElementById('inviteCard');
+
+    function syncOrbState(playing) {
+      musicOrb.classList.toggle('playing', playing);
+      musicOrb.classList.toggle('muted', !playing);
+      musicOrb.textContent = playing ? '♪' : '🔇';
+    }
+
+    async function playClip() {
+      try {
+        if (bgMusic.currentTime < CLIP_START || bgMusic.currentTime >= CLIP_START + CLIP_DURATION) {
+          bgMusic.currentTime = CLIP_START;
+        }
+        await bgMusic.play();
+        syncOrbState(true);
+      } catch (err) {
+        syncOrbState(false);
+      }
+    }
+
+    function pauseClip() {
+      bgMusic.pause();
+      syncOrbState(false);
+    }
+
+    bgMusic.addEventListener('timeupdate', () => {
+      const limit = Math.min(CLIP_START + CLIP_DURATION, bgMusic.duration || Infinity);
+      if (bgMusic.currentTime >= limit) {
+        bgMusic.currentTime = CLIP_START;
+        if (!bgMusic.paused) bgMusic.play().catch(() => {});
+      }
+    });
+
+    // Kéo thả quả cầu bằng tay trong thiệp (chuột + cảm ứng)
+    let isPointerDown = false;
+    let hasDragged = false;
+    let startX = 0;
+    let startY = 0;
+    let orbLeft = 24;
+    let orbTop = 68;
+
+    function clampOrbToCard() {
+      const pad = 10;
+      const maxX = Math.max(pad, inviteCard.clientWidth - musicOrb.offsetWidth - pad);
+      const maxY = Math.max(pad, inviteCard.clientHeight - musicOrb.offsetHeight - pad);
+      orbLeft = Math.min(maxX, Math.max(pad, orbLeft));
+      orbTop = Math.min(maxY, Math.max(pad, orbTop));
+      musicOrb.style.left = `${orbLeft}px`;
+      musicOrb.style.top = `${orbTop}px`;
+    }
+
+    musicOrb.addEventListener('pointerdown', (e) => {
+      isPointerDown = true;
+      hasDragged = false;
+      const rect = inviteCard.getBoundingClientRect();
+      orbLeft = musicOrb.offsetLeft;
+      orbTop = musicOrb.offsetTop;
+      startX = e.clientX - (rect.left + orbLeft);
+      startY = e.clientY - (rect.top + orbTop);
+      musicOrb.setPointerCapture(e.pointerId);
+      musicOrb.classList.add('dragging');
+    });
+
+    musicOrb.addEventListener('pointermove', (e) => {
+      if (!isPointerDown) return;
+      const rect = inviteCard.getBoundingClientRect();
+      const nextX = e.clientX - rect.left - startX;
+      const nextY = e.clientY - rect.top - startY;
+
+      if (Math.hypot(nextX - orbLeft, nextY - orbTop) > 6) {
+        hasDragged = true;
+      }
+
+      orbLeft = nextX;
+      orbTop = nextY;
+      clampOrbToCard();
+    });
+
+    function endDrag(e) {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+      musicOrb.classList.remove('dragging');
+      if (musicOrb.hasPointerCapture && musicOrb.hasPointerCapture(e.pointerId)) {
+        musicOrb.releasePointerCapture(e.pointerId);
+      }
+      if (!hasDragged) {
+        if (bgMusic.paused) playClip();
+        else pauseClip();
+      }
+    }
+
+    musicOrb.addEventListener('pointerup', endDrag);
+    musicOrb.addEventListener('pointercancel', endDrag);
+    window.addEventListener('resize', clampOrbToCard);
+
+    openCardBtn.addEventListener('click', () => {
+      envelopeScreen.classList.add('hidden');
+      invitationWrap.classList.add('active');
+      invitationWrap.setAttribute('aria-hidden', 'false');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      clampOrbToCard();
+      playClip();
+    });
+
+    closeCardBtn.addEventListener('click', () => {
+      pauseClip();
+      invitationWrap.classList.remove('active');
+      invitationWrap.setAttribute('aria-hidden', 'true');
+      envelopeScreen.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    const targetTime = new Date('2026-12-27T10:30:00+07:00').getTime();
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
+
+    function updateCountdown() {
+      const diff = Math.max(0, targetTime - Date.now());
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      daysEl.textContent = String(d).padStart(2, '0');
+      hoursEl.textContent = String(h).padStart(2, '0');
+      minutesEl.textContent = String(m).padStart(2, '0');
+      secondsEl.textContent = String(s).padStart(2, '0');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // Hiệu ứng hạt sáng + vòng sóng theo chuột / cảm ứng
+    const fxCanvas = document.getElementById('fxCanvas');
+    const ctx = fxCanvas.getContext('2d');
+    const particles = [];
+    const ripples = [];
+    const palette = ['#38bdf8', '#0284c7', '#7dd3fc', '#1d4ed8', '#bae6fd'];
+
+    function resizeFx() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fxCanvas.width = Math.floor(window.innerWidth * dpr);
+      fxCanvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeFx();
+    window.addEventListener('resize', resizeFx);
+
+    function spawnTrail(x, y, count = 4) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 0.6 + Math.random() * 2.1;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.5,
+          r: 2 + Math.random() * 4,
+          alpha: 1,
+          decay: 0.02 + Math.random() * 0.02,
+          color: palette[(Math.random() * palette.length) | 0],
+        });
+      }
+      if (particles.length > 220) particles.splice(0, particles.length - 220);
+    }
+
+    function spawnRipple(x, y) {
+      ripples.push({ x, y, r: 4, maxR: 54, alpha: 0.7 });
+      spawnTrail(x, y, 12);
+    }
+
+    let lastMove = 0;
+    window.addEventListener('pointermove', (e) => {
+      const now = performance.now();
+      if (now - lastMove < 18) return;
+      lastMove = now;
+      spawnTrail(e.clientX, e.clientY, 3);
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', (e) => {
+      spawnRipple(e.clientX, e.clientY);
+    }, { passive: true });
+
+    function renderFx() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 2.2;
+        rp.alpha -= 0.026;
+        if (rp.alpha <= 0 || rp.r >= rp.maxR) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(2, 132, 199, ${rp.alpha.toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.97;
+        p.vy *= 0.97;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(renderFx);
+    }
+    requestAnimationFrame(renderFx);
+  </script>
+</body>
+</html>
