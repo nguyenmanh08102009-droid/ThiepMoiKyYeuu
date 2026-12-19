@@ -30,7 +30,6 @@
       overflow-x: hidden;
     }
 
-    /* Lớp hiệu ứng chuột & cảm ứng */
     #fxCanvas {
       position: fixed;
       inset: 0;
@@ -40,7 +39,6 @@
       z-index: 999;
     }
 
-    /* Màn hình bấm để mở thiệp */
     .envelope-screen {
       position: relative;
       z-index: 2;
@@ -123,7 +121,6 @@
       box-shadow: 0 14px 28px rgba(2, 132, 199, 0.42);
     }
 
-    /* Nội dung thiệp chính */
     .invitation-wrap {
       position: relative;
       z-index: 2;
@@ -148,7 +145,7 @@
       background: var(--card);
       border: 2px dashed #7dd3fc;
       border-radius: 28px;
-      padding: 56px 28px 36px;
+      padding: 20px 28px 36px;
       box-shadow: var(--shadow);
       text-align: center;
     }
@@ -156,6 +153,30 @@
     .card > *:not(.music-orb) {
       position: relative;
       z-index: 1;
+    }
+
+    /* Hàng nút đóng thiệp riêng ở góc trên bên phải */
+    .card-top-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 6px;
+      position: relative;
+      z-index: 25;
+    }
+
+    .re-lock-btn {
+      background: var(--bg-soft);
+      color: var(--blue-deep);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .re-lock-btn:hover {
+      background: var(--blue-pill);
     }
 
     /* Quả cầu nhạc nhỏ: kéo thả bằng tay, bấm để bật/tắt */
@@ -203,11 +224,11 @@
       50% { box-shadow: 0 0 0 9px rgba(56, 189, 248, 0.12), 0 12px 24px rgba(29, 78, 216, 0.4); }
     }
 
-    /* Huy hiệu căn giữa tuyệt đối phía trên tên trường */
+    /* Luôn ở giữa, tách biệt hoàn toàn khỏi nút Đóng thiệp */
     .badge {
       display: block;
       width: fit-content;
-      margin: 0 auto 14px;
+      margin: 0 auto 12px;
       background: var(--blue-pill);
       color: var(--blue-deep);
       font-weight: 800;
@@ -215,22 +236,6 @@
       letter-spacing: 0.12em;
       padding: 8px 18px;
       border-radius: 999px;
-    }
-
-    /* Nút đóng thiệp ở góc trên bên phải */
-    .re-lock-btn {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      z-index: 25;
-      background: var(--bg-soft);
-      color: var(--blue-deep);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
     }
 
     .school {
@@ -395,17 +400,16 @@
     }
 
     @media (max-width: 600px) {
-      .card { padding: 62px 16px 30px; }
+      .card { padding: 16px 16px 30px; }
       .countdown-grid { gap: 8px; }
       .meta-grid, .album-grid { grid-template-columns: 1fr; }
-      .music-orb { width: 46px; height: 46px; font-size: 18px; top: 82px; }
+      .music-orb { width: 46px; height: 46px; font-size: 18px; top: 72px; }
     }
   </style>
 </head>
 <body>
   <canvas id="fxCanvas" aria-hidden="true"></canvas>
 
-  <!-- MÀN HÌNH BẤM ĐỂ MỞ THIỆP -->
   <section class="envelope-screen" id="envelopeScreen">
     <div class="envelope-card">
       <div class="envelope-icon">✉</div>
@@ -418,12 +422,12 @@
     </div>
   </section>
 
-  <!-- NỘI DUNG THIỆP MỜI -->
   <main class="invitation-wrap" id="invitationWrap" aria-hidden="true">
     <div class="card" id="inviteCard">
-      <button class="re-lock-btn" id="closeCardBtn" type="button">Đóng thiệp</button>
+      <div class="card-top-actions">
+        <button class="re-lock-btn" id="closeCardBtn" type="button">Đóng thiệp</button>
+      </div>
 
-      <!-- QUẢ CẦU NHẠC NHỎ: KÉO THẢ BẰNG TAY, BẤM ĐỂ BẬT/TẮT -->
       <button
         class="music-orb muted"
         id="musicOrb"
@@ -432,9 +436,8 @@
         aria-label="Kéo để di chuyển hoặc bấm để bật tắt nhạc nền"
       >♪</button>
       <audio id="bgMusic" preload="auto" playsinline>
-  <source src="./dream.mp3" type="audio/mpeg" />
-    </audio>
-
+        <source src="./dream.mp3" type="audio/mpeg" />
+      </audio>
 
       <div class="badge">TRÂN TRỌNG KÍNH MỜI</div>
 
@@ -517,7 +520,6 @@
     const openCardBtn = document.getElementById('openCardBtn');
     const closeCardBtn = document.getElementById('closeCardBtn');
 
-    // Nhạc đoạn ngắn 15-20s
     const CLIP_START = 0;
     const CLIP_DURATION = 18;
     const bgMusic = document.getElementById('bgMusic');
@@ -555,7 +557,10 @@
       }
     });
 
-    // Kéo thả quả cầu bằng tay trong thiệp (chuột + cảm ứng)
+    bgMusic.addEventListener('error', () => {
+      console.warn('Không tải được ./dream.mp3', bgMusic.error);
+    });
+
     let isPointerDown = false;
     let hasDragged = false;
     let startX = 0;
@@ -656,7 +661,6 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
-    // Hiệu ứng hạt sáng + vòng sóng theo chuột / cảm ứng
     const fxCanvas = document.getElementById('fxCanvas');
     const ctx = fxCanvas.getContext('2d');
     const particles = [];
@@ -753,4 +757,5 @@
   </script>
 </body>
 </html>
+
 
